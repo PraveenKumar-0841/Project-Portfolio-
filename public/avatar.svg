@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#18181B"/>
+      <stop offset="1" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="tx" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F87171"/>
+      <stop offset="1" stop-color="#DC2626"/>
+    </linearGradient>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <rect width="400" height="400" fill="url(#grid)"/>
+  <g fill="none" stroke="#DC2626" stroke-opacity="0.55" stroke-width="2" stroke-linejoin="round">
+    <path d="M0 100H70L95 125V160"/>
+    <path d="M400 300H330L305 275V240"/>
+    <path d="M110 400V330L135 305H170"/>
+    <path d="M290 0V70L265 95H230"/>
+  </g>
+  <g fill="#09090B" stroke="#DC2626" stroke-width="2">
+    <circle cx="95" cy="160" r="5"/><circle cx="305" cy="240" r="5"/>
+    <circle cx="170" cy="305" r="5"/><circle cx="230" cy="95" r="5"/>
+  </g>
+  <rect x="120" y="135" width="160" height="130" rx="14" fill="#09090B" stroke="#3F3F46" stroke-width="2"/>
+  <text x="200" y="228" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="78" font-weight="900" fill="url(#tx)" letter-spacing="-2">PK</text>
+</svg>
