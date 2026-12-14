@@ -31,7 +31,7 @@ export const metadata = {
   icons: { icon: '/favicon.svg' },
 }
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#F4F4F5' }
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#F1F5F9' }
 
 // Built from the admin-edited data, so profile changes reach Google too.
 function structuredData(data) {
@@ -72,7 +72,7 @@ export default async function RootLayout({ children }) {
   const { data } = await getPortfolio()
   return (
     <html lang="en" className={inter.variable}>
-      <body className="font-sans antialiased bg-[#F4F4F5] text-zinc-900" style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
+      <body className="font-sans antialiased bg-[#F1F5F9] text-zinc-900" style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(data)).replace(/</g, '\\u003c') }} />
         {children}
         <Analytics />

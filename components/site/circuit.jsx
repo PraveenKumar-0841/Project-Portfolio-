@@ -1,124 +1,89 @@
 'use client'
 
-/* Circuit rail fixed to the right edge (tablet and up). A copper bus runs down
-   through a resistor, a capacitor and an AI chip. As you scroll, a red signal
-   travels along the bus (and back when you scroll up), components light up when
-   the signal reaches them, and an oscilloscope waveform at the bottom shifts
-   phase. Respects prefers-reduced-motion; hidden on phones. */
+/* Software rail fixed to the right edge (tablet and up). A git-style commit
+   graph runs down the page: the main branch forks into a feature branch
+   (feat/ai-model) and merges back. As you scroll, the HEAD cursor moves along
+   main, commits get "checked out" when HEAD reaches them, the branch lane
+   draws in, and a mini terminal at the bottom shows a build progressing with
+   a blinking caret. Respects prefers-reduced-motion; hidden on phones. */
 
-import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion'
+import { motion, useScroll, useTransform, useSpring, useReducedMotion, useMotionValueEvent } from 'framer-motion'
+import { useState } from 'react'
 
-// Bus route (x, y). Right-angle jogs like a PCB trace.
-const PTS = [
-  [28, 6], [28, 52], [14, 66], [14, 120], [28, 134], [28, 176], [42, 190], [42, 236], [28, 250], [28, 330],
-]
-const LENS = PTS.reduce((acc, p, i) => {
-  if (i) acc.push(acc[i - 1] + Math.hypot(p[0] - PTS[i - 1][0], p[1] - PTS[i - 1][1]))
-  return acc
-}, [0])
-const TOTAL = LENS[LENS.length - 1]
-const D = PTS.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ')
+const RED = '#D9133A'
+const INK = '#0F172A'
+const LINE = 'rgba(51,65,85,0.28)'
 
-function pointAt(f) {
-  const s = Math.max(0, Math.min(1, f)) * TOTAL
-  for (let i = 1; i < PTS.length; i++) {
-    if (s <= LENS[i]) {
-      const k = (s - LENS[i - 1]) / (LENS[i] - LENS[i - 1] || 1)
-      return [PTS[i - 1][0] + (PTS[i][0] - PTS[i - 1][0]) * k, PTS[i - 1][1] + (PTS[i][1] - PTS[i - 1][1]) * k]
-    }
-  }
-  return PTS[PTS.length - 1]
-}
-// Fraction of the bus at which a y coordinate is first reached.
-const fracAtY = (y) => {
-  for (let i = 1; i < PTS.length; i++) if (PTS[i][1] >= y) {
-    const k = (y - PTS[i - 1][1]) / (PTS[i][1] - PTS[i - 1][1] || 1)
-    return (LENS[i - 1] + (LENS[i] - LENS[i - 1]) * k) / TOTAL
-  }
-  return 1
+const MAIN_X = 18
+const TOP = 10
+const BOTTOM = 300
+const COMMITS = [10, 58, 106, 154, 202, 250, 300] // y of commits on main
+const BRANCH = 'M18 70 C18 86 40 86 40 102 L40 190 C40 206 18 206 18 222'
+const BRANCH_DOTS = [122, 146, 170] // commits on the feature branch (x=40)
+const frac = (y) => (y - TOP) / (BOTTOM - TOP)
+
+function Commit({ p, y, x = MAIN_X, small }) {
+  const lit = useTransform(p, [frac(y) - 0.02, frac(y)], [0, 1])
+  const fill = useTransform(lit, (v) => (v > 0.5 ? RED : '#F1F5F9'))
+  const stroke = useTransform(lit, (v) => (v > 0.5 ? RED : 'rgba(51,65,85,0.55)'))
+  return <motion.circle cx={x} cy={y} r={small ? 3 : 4.2} style={{ fill, stroke }} strokeWidth="1.4" />
 }
 
-// Component glow: 0 before the signal arrives, 1 after.
-const useLit = (p, y) => useTransform(p, [fracAtY(y) - 0.03, fracAtY(y)], [0, 1])
-
-const RED = '#DC2626'
-const GREY = 'rgba(63,63,70,0.35)'
+const STEPS = ['init', 'install', 'compile', 'train', 'test', 'deploy']
 
 export function CircuitRail() {
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll()
   const p = useSpring(scrollYProgress, { stiffness: 90, damping: 22, restDelta: 0.0005 })
-  const hx = useTransform(p, (v) => pointAt(v)[0])
-  const hy = useTransform(p, (v) => pointAt(v)[1])
-  const phase = useTransform(p, [0, 1], [0, Math.PI * 10])
-  const wave = useTransform(phase, (ph) => {
-    let d = ''
-    for (let x = 0; x <= 48; x += 2) {
-      const y = 382 + 11 * Math.sin(ph + x * 0.26) * Math.exp(-((x - 24) ** 2) / 900)
-      d += `${x ? 'L' : 'M'}${x + 4} ${y.toFixed(2)}`
-    }
-    return d
-  })
-  const rLit = useLit(p, 92)
-  const cLit = useLit(p, 155)
-  const chipLit = useLit(p, 213)
-  const outLit = useLit(p, 320)
-  const chipFill = useTransform(chipLit, (v) => `rgba(220,38,38,${0.06 + v * 0.14})`)
-  const chipStroke = useTransform(chipLit, (v) => (v > 0.5 ? RED : 'rgba(63,63,70,0.55)'))
-  const rStroke = useTransform(rLit, (v) => (v > 0.5 ? RED : GREY))
-  const cStroke = useTransform(cLit, (v) => (v > 0.5 ? RED : GREY))
+  const headY = useTransform(p, [0, 1], [TOP, BOTTOM])
+  const branchLen = useTransform(p, [frac(70), frac(222)], [0, 1])
+  const barW = useTransform(p, [0, 1], [0, 46])
+  const [pct, setPct] = useState(0)
+  useMotionValueEvent(p, 'change', (v) => setPct(Math.round(Math.max(0, Math.min(1, v)) * 100)))
+  const step = STEPS[Math.min(STEPS.length - 1, Math.floor((pct / 100) * STEPS.length))]
 
   if (reduce) return null
   return (
-    <div aria-hidden className="pointer-events-none fixed right-2 lg:right-4 top-1/2 -translate-y-1/2 z-10 hidden md:block opacity-80">
-      <svg width="56" height="420" viewBox="0 0 56 420" fill="none">
+    <div aria-hidden className="pointer-events-none fixed right-2 lg:right-4 top-1/2 -translate-y-1/2 z-10 hidden md:block opacity-90">
+      <svg width="64" height="400" viewBox="0 0 64 400" fill="none" fontFamily="ui-monospace, SFMono-Regular, monospace">
         <defs>
-          <filter id="cr-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="2.2" result="b" />
+          <filter id="cr-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="2" result="b" />
             <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
 
-        {/* base trace + travelled signal */}
-        <path d={D} stroke={GREY} strokeWidth="1.6" strokeLinejoin="round" />
-        <motion.path d={D} stroke={RED} strokeWidth="2" strokeLinejoin="round" style={{ pathLength: p }} filter="url(#cr-glow)" />
+        {/* main branch: base + progress */}
+        <path d={`M${MAIN_X} ${TOP} V${BOTTOM}`} stroke={LINE} strokeWidth="1.6" />
+        <motion.path d={`M${MAIN_X} ${TOP} V${BOTTOM}`} stroke={INK} strokeWidth="2" strokeLinecap="round" style={{ pathLength: p }} />
 
-        {/* vias */}
-        {[PTS[0], PTS[3], PTS[6], PTS[9]].map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="3.4" fill="#F4F4F5" stroke="rgba(63,63,70,0.55)" strokeWidth="1.2" />
-        ))}
+        {/* feature branch fork + merge */}
+        <path d={BRANCH} stroke={LINE} strokeWidth="1.4" strokeDasharray="3 3" />
+        <motion.path d={BRANCH} stroke={RED} strokeWidth="1.8" strokeLinecap="round" style={{ pathLength: branchLen }} filter="url(#cr-glow)" />
+        <text x="45" y="98" fontSize="5.5" fill="#64748B" transform="rotate(90 45 98)">feat/ai</text>
 
-        {/* resistor on the x=14 leg */}
-        <rect x="9" y="80" width="10" height="24" rx="2" fill="#F4F4F5" />
-        <motion.path d="M14 80 L9 84 L19 88 L9 92 L19 96 L9 100 L14 104" stroke={rStroke} strokeWidth="1.4" strokeLinejoin="round" />
+        {COMMITS.map((y) => <Commit key={y} p={p} y={y} />)}
+        {BRANCH_DOTS.map((y) => <Commit key={y} p={p} y={y} x={40} small />)}
 
-        {/* capacitor on the x=28 leg */}
-        <rect x="18" y="150" width="20" height="10" fill="#F4F4F5" />
-        <motion.line x1="19" x2="37" y1="152" y2="152" stroke={cStroke} strokeWidth="2" />
-        <motion.line x1="19" x2="37" y1="158" y2="158" stroke={cStroke} strokeWidth="2" />
+        {/* HEAD cursor */}
+        <motion.g style={{ y: headY }}>
+          <rect x={MAIN_X + 7} y={-5} width="22" height="10" rx="2" fill={RED} />
+          <text x={MAIN_X + 18} y="2.2" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="#fff">HEAD</text>
+          <circle cx={MAIN_X} cy="0" r="6.5" stroke={RED} strokeWidth="1.2" fill="none" filter="url(#cr-glow)" />
+          <circle cx={MAIN_X} cy="0" r="2" fill="#fff" />
+        </motion.g>
 
-        {/* AI chip on the x=42 leg */}
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i}>
-            <line x1="28" x2="33" y1={201 + i * 8} y2={201 + i * 8} stroke={GREY} strokeWidth="1.2" />
-            <line x1="51" x2="55" y1={201 + i * 8} y2={201 + i * 8} stroke={GREY} strokeWidth="1.2" />
-          </g>
-        ))}
-        <motion.rect x="33" y="196" width="18" height="34" rx="3" style={{ fill: chipFill, stroke: chipStroke }} strokeWidth="1.4" />
-        <text x="42" y="216" textAnchor="middle" fontSize="7" fontWeight="800" fill="#18181B" fontFamily="ui-monospace, monospace">AI</text>
-
-        {/* output LED */}
-        <motion.circle cx="28" cy="320" r="5" fill={RED} style={{ opacity: outLit }} filter="url(#cr-glow)" />
-        <circle cx="28" cy="320" r="5" stroke="rgba(63,63,70,0.55)" strokeWidth="1.2" />
-
-        {/* oscilloscope */}
-        <rect x="3" y="362" width="50" height="40" rx="6" fill="rgba(9,9,11,0.88)" />
-        <path d="M4 382 H52 M28 363 V401" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-        <motion.path d={wave} stroke="#EF4444" strokeWidth="1.5" filter="url(#cr-glow)" />
-
-        {/* signal head */}
-        <motion.circle cx={hx} cy={hy} r="3.6" fill={RED} filter="url(#cr-glow)" />
-        <motion.circle cx={hx} cy={hy} r="1.6" fill="#fff" />
+        {/* mini terminal */}
+        <rect x="2" y="322" width="60" height="70" rx="7" fill="rgba(2,6,23,0.92)" />
+        <circle cx="9" cy="329" r="1.6" fill="#F0324B" />
+        <circle cx="14" cy="329" r="1.6" fill="#64748B" />
+        <circle cx="19" cy="329" r="1.6" fill="#64748B" />
+        <text x="7" y="345" fontSize="6" fill="#94A3B8">$ run</text>
+        <text x="7" y="355" fontSize="6" fill="#F1F5F9">{step}</text>
+        <motion.rect x="7" y="361" height="4" rx="2" fill={RED} style={{ width: barW }} />
+        <rect x="7" y="361" width="46" height="4" rx="2" stroke="rgba(148,163,184,0.35)" strokeWidth="0.6" />
+        <text x="7" y="380" fontSize="6.5" fontWeight="700" fill="#F0324B">{pct}%</text>
+        <rect x="27" y="374" width="4" height="7" fill="#F1F5F9" className="animate-pulse" />
       </svg>
     </div>
   )

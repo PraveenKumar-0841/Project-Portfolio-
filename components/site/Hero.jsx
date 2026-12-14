@@ -198,8 +198,8 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
               animate={reduce ? undefined : { rotate: 360 }}
               transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
             >
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-red-500 shadow-[0_0_12px_rgba(220,38,38,0.7)]" />
-              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 h-2 w-2 rounded-full bg-zinc-500 shadow-[0_0_10px_rgba(24,24,27,0.7)]" />
+              <span className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-red-500 shadow-[0_0_12px_rgba(217,19,58,0.7)]" />
+              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 h-2 w-2 rounded-full bg-zinc-500 shadow-[0_0_10px_rgba(15,23,42,0.7)]" />
             </motion.div>
             <motion.div
               aria-hidden
@@ -209,8 +209,8 @@ export default function Hero({ profile = {}, stats = [], resumeUrl, onAsk }) {
             >
               <span className="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(185,28,28,0.7)]" />
             </motion.div>
-            <div aria-hidden className="absolute -inset-[3px] rounded-full animate-spin-slow" style={{ background: 'conic-gradient(from 0deg, #DC2626, #B91C1C, #27272A, #DC2626)' }} />
-            <div className="absolute inset-0 rounded-full overflow-hidden bg-[#F4F4F5] border-[6px] border-white shadow-xl">
+            <div aria-hidden className="absolute -inset-[3px] rounded-full animate-spin-slow" style={{ background: 'conic-gradient(from 0deg, #D9133A, #B50C30, #1E293B, #D9133A)' }} />
+            <div className="absolute inset-0 rounded-full overflow-hidden bg-[#F1F5F9] border-[6px] border-white shadow-xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={fileUrl(p.photo) || '/avatar.svg'} alt={p.name || 'Profile photo'} className="w-full h-full object-cover object-top" />
             </div>

@@ -33,7 +33,7 @@ export function ScrollProgress() {
     <motion.div
       aria-hidden
       style={{ scaleX, transformOrigin: '0%' }}
-      className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-red-600 via-red-500 to-zinc-500 shadow-[0_0_12px_rgba(220,38,38,0.45)]"
+      className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-gradient-to-r from-red-600 via-red-500 to-zinc-500 shadow-[0_0_12px_rgba(217,19,58,0.45)]"
     />
   )
 }
@@ -68,7 +68,7 @@ export function CursorGlow() {
       ref={ref}
       aria-hidden
       className="pointer-events-none fixed top-0 left-0 z-0 hidden md:block w-[600px] h-[600px] rounded-full opacity-0 transition-opacity duration-500"
-      style={{ background: 'radial-gradient(circle, rgba(220,38,38,0.07), rgba(185,28,28,0.04) 35%, rgba(24,24,27,0.025) 50%, transparent 70%)', willChange: 'transform' }}
+      style={{ background: 'radial-gradient(circle, rgba(217,19,58,0.07), rgba(185,28,28,0.04) 35%, rgba(15,23,42,0.025) 50%, transparent 70%)', willChange: 'transform' }}
     />
   )
 }
@@ -155,18 +155,18 @@ export function ParticleField() {
         const near = tr.pts.some((p) => Math.hypot(p.x - mouse.x, p.y - mouse.y) < 140)
         tr.heat += ((near ? 1 : 0) - tr.heat) * 0.08
         ctx.lineWidth = 1.2
-        ctx.strokeStyle = `rgba(63,63,70,${0.16 + tr.heat * 0.2})`
+        ctx.strokeStyle = `rgba(51,65,85,${0.16 + tr.heat * 0.2})`
         ctx.beginPath()
         tr.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
         ctx.stroke()
         if (tr.heat > 0.02) {
-          ctx.strokeStyle = `rgba(220,38,38,${0.35 * tr.heat})`
+          ctx.strokeStyle = `rgba(217,19,58,${0.35 * tr.heat})`
           ctx.lineWidth = 1.6
           ctx.stroke()
         }
         for (const p of [tr.pts[0], tr.pts[tr.pts.length - 1]]) {
-          ctx.fillStyle = '#F4F4F5'
-          ctx.strokeStyle = `rgba(63,63,70,${0.35 + tr.heat * 0.3})`
+          ctx.fillStyle = '#F1F5F9'
+          ctx.strokeStyle = `rgba(51,65,85,${0.35 + tr.heat * 0.3})`
           ctx.lineWidth = 1.2
           ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
         }
@@ -178,11 +178,11 @@ export function ParticleField() {
         const q = at(tr, p.s)
         const tail = at(tr, Math.max(0, p.s - 26))
         const g = ctx.createLinearGradient(tail.x, tail.y, q.x, q.y)
-        g.addColorStop(0, 'rgba(220,38,38,0)'); g.addColorStop(1, 'rgba(220,38,38,0.85)')
+        g.addColorStop(0, 'rgba(217,19,58,0)'); g.addColorStop(1, 'rgba(217,19,58,0.85)')
         ctx.strokeStyle = g; ctx.lineWidth = 2.2
         ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(q.x, q.y); ctx.stroke()
-        ctx.fillStyle = 'rgba(239,68,68,0.95)'
-        ctx.shadowColor = 'rgba(220,38,38,0.8)'; ctx.shadowBlur = 8
+        ctx.fillStyle = 'rgba(240,50,75,0.95)'
+        ctx.shadowColor = 'rgba(217,19,58,0.8)'; ctx.shadowBlur = 8
         ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, Math.PI * 2); ctx.fill()
         ctx.shadowBlur = 0
       }
@@ -194,26 +194,26 @@ export function ParticleField() {
       })
       for (const e of edges) {
         const a = Math.max(e.a.a, e.b.a) * (0.4 + e.w * 0.6)
-        ctx.strokeStyle = a > 0.05 ? `rgba(220,38,38,${0.08 + a * 0.32})` : 'rgba(63,63,70,0.08)'
+        ctx.strokeStyle = a > 0.05 ? `rgba(217,19,58,${0.08 + a * 0.32})` : 'rgba(51,65,85,0.08)'
         ctx.lineWidth = 0.7
         ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke()
         if (!reduce && e.a.a > 0.3) {
           const f = (wave - e.li) % 1
           if (f > 0 && f < 1 && e.w > 0.55) {
-            ctx.fillStyle = 'rgba(220,38,38,0.7)'
+            ctx.fillStyle = 'rgba(217,19,58,0.7)'
             ctx.beginPath(); ctx.arc(e.a.x + (e.b.x - e.a.x) * f, e.a.y + (e.b.y - e.a.y) * f, 1.6, 0, Math.PI * 2); ctx.fill()
           }
         }
       }
       for (const layer of layers) for (const n of layer) {
         ctx.fillStyle = '#FFFFFF'
-        ctx.strokeStyle = n.a > 0.05 ? `rgba(220,38,38,${0.45 + n.a * 0.55})` : 'rgba(63,63,70,0.3)'
+        ctx.strokeStyle = n.a > 0.05 ? `rgba(217,19,58,${0.45 + n.a * 0.55})` : 'rgba(51,65,85,0.3)'
         ctx.lineWidth = 1.4
-        if (n.a > 0.05) { ctx.shadowColor = 'rgba(220,38,38,0.6)'; ctx.shadowBlur = 12 * n.a }
+        if (n.a > 0.05) { ctx.shadowColor = 'rgba(217,19,58,0.6)'; ctx.shadowBlur = 12 * n.a }
         ctx.beginPath(); ctx.arc(n.x, n.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
         ctx.shadowBlur = 0
         if (n.a > 0.05) {
-          ctx.fillStyle = `rgba(220,38,38,${n.a})`
+          ctx.fillStyle = `rgba(217,19,58,${n.a})`
           ctx.beginPath(); ctx.arc(n.x, n.y, 2, 0, Math.PI * 2); ctx.fill()
         }
       }
@@ -358,7 +358,7 @@ export function SectionHeading({
             hidden: { opacity: 0, y: reduce ? 0 : 10 },
             show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
           }}
-          className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-red-100 bg-white/70 backdrop-blur-sm shadow-[0_1px_2px_rgba(9,9,11,0.04)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-red-600"
+          className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-red-100 bg-white/70 backdrop-blur-sm shadow-[0_1px_2px_rgba(2,6,23,0.04)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-red-600"
         >
           <span aria-hidden className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full rounded-full bg-gradient-to-r from-red-500 to-zinc-500 opacity-60 animate-ping" />
@@ -404,7 +404,7 @@ export function SectionHeading({
 }
 
 /** Card that tilts toward the pointer, with a spotlight + glowing border under it. Flat on touch screens. */
-export function TiltCard({ children, color = '#DC2626', className = '', style, onClick, max = 7, ...rest }) {
+export function TiltCard({ children, color = '#D9133A', className = '', style, onClick, max = 7, ...rest }) {
   const ref = useRef(null)
   const raf = useRef(0)
   const fine = useFinePointer()
@@ -560,9 +560,9 @@ export function Aurora({ className = '', colors }) {
     return () => io.disconnect()
   }, [])
   const list = Array.isArray(colors) ? colors : []
-  const c1 = list[0] || '#DC2626'
-  const c2 = list[1] || '#B91C1C'
-  const c3 = list[2] || '#27272A'
+  const c1 = list[0] || '#D9133A'
+  const c2 = list[1] || '#B50C30'
+  const c3 = list[2] || '#1E293B'
   return (
     <div
       ref={ref}
@@ -662,9 +662,9 @@ export function BackToTop() {
       className="fixed bottom-6 left-6 z-40 grid h-12 w-12 place-items-center rounded-full bg-white/85 backdrop-blur shadow-lg shadow-red-500/15 border border-zinc-200/70 text-red-600"
     >
       <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(239,68,68,0.15)" strokeWidth="3" />
+        <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(240,50,75,0.15)" strokeWidth="3" />
         <motion.circle cx="24" cy="24" r="21" fill="none" stroke="url(#btt)" strokeWidth="3" strokeLinecap="round" style={{ pathLength: progress }} />
-        <defs><linearGradient id="btt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#DC2626" /><stop offset="1" stopColor="#27272A" /></linearGradient></defs>
+        <defs><linearGradient id="btt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#D9133A" /><stop offset="1" stopColor="#1E293B" /></linearGradient></defs>
       </svg>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5 12l7-7 7 7" /></svg>
     </motion.button>

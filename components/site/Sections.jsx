@@ -24,7 +24,7 @@ export function About({ profile = {}, stats = [], education = [] }) {
 
         <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-4 sm:gap-6">
           <Reveal className="h-full">
-            <TiltCard color="#DC2626" max={3} className="gradient-border-hover p-6 sm:p-8 h-full overflow-hidden">
+            <TiltCard color="#D9133A" max={3} className="gradient-border-hover p-6 sm:p-8 h-full overflow-hidden">
               <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-red-100/60 blur-3xl" />
               <p className="relative text-zinc-600 leading-[1.85] text-[15px] sm:text-base">{profile?.about}</p>
               <div className="relative mt-6 flex flex-wrap gap-2 text-xs">
@@ -132,7 +132,7 @@ export function Experience({ experience = [] }) {
                 >
                   <span
                     aria-hidden
-                    className={`absolute top-7 left-[8px] ${right ? 'md:-left-12' : 'md:left-auto md:-right-12'} w-4 h-4 rounded-full border-[3px] bg-[#F4F4F5]`}
+                    className={`absolute top-7 left-[8px] ${right ? 'md:-left-12' : 'md:left-auto md:-right-12'} w-4 h-4 rounded-full border-[3px] bg-[#F1F5F9]`}
                     style={{ borderColor: c, boxShadow: `0 0 16px ${alpha(c, 0.6)}` }}
                   >
                     {i === 0 && <span className="absolute -inset-[3px] rounded-full animate-ping opacity-40" style={{ background: c }} />}
@@ -209,7 +209,7 @@ export function Experience({ experience = [] }) {
 }
 
 /* --------------------------------------------------------------- Research */
-const STATUS_COLOR = { published: '#18181B', accepted: '#DC2626', filed: '#DC2626', granted: '#18181B', registered: '#52525B' }
+const STATUS_COLOR = { published: '#0F172A', accepted: '#D9133A', filed: '#D9133A', granted: '#0F172A', registered: '#475569' }
 
 export function Research({ publications = [] }) {
   return (
@@ -436,7 +436,7 @@ export function Recognitions({ achievements = [], leadership = [] }) {
 
         {list(leadership).length > 0 && (
           <Reveal className="mt-6 block">
-            <TiltCard color="#DC2626" max={3} className="p-5 sm:p-6">
+            <TiltCard color="#D9133A" max={3} className="p-5 sm:p-6">
               <div className="relative flex items-center gap-2 text-[11px] font-semibold tracking-[0.25em] text-red-600 mb-5">
                 <Users size={14} /> LEADERSHIP
               </div>
@@ -470,17 +470,17 @@ export function Contact({ profile = {}, onAsk }) {
     } catch {}
   }
   const cards = [
-    profile?.email && { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}`, c: '#DC2626' },
-    profile?.phone && { icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/[^+\d]/g, '')}`, c: '#18181B' },
-    profile?.linkedin && { icon: Linkedin, label: 'LinkedIn', value: profile.linkedin.replace(/^https?:\/\/(www\.)?/, ''), href: profile.linkedin, c: '#B91C1C' },
-    profile?.github && { icon: Github, label: 'GitHub', value: profile.github.replace(/^https?:\/\/(www\.)?/, ''), href: profile.github, c: '#52525B' },
+    profile?.email && { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}`, c: '#D9133A' },
+    profile?.phone && { icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/[^+\d]/g, '')}`, c: '#0F172A' },
+    profile?.linkedin && { icon: Linkedin, label: 'LinkedIn', value: profile.linkedin.replace(/^https?:\/\/(www\.)?/, ''), href: profile.linkedin, c: '#B50C30' },
+    profile?.github && { icon: Github, label: 'GitHub', value: profile.github.replace(/^https?:\/\/(www\.)?/, ''), href: profile.github, c: '#475569' },
   ].filter(Boolean)
 
   return (
     <section id="contact" className="relative py-20 md:py-28">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <Reveal>
-          <div className="relative isolate overflow-hidden rounded-3xl gradient-border gradient-border-animated bg-white/70 px-5 py-14 sm:px-10 sm:py-20 text-center shadow-[0_30px_80px_-30px_rgba(220,38,38,0.35)]">
+          <div className="relative isolate overflow-hidden rounded-3xl gradient-border gradient-border-animated bg-white/70 px-5 py-14 sm:px-10 sm:py-20 text-center shadow-[0_30px_80px_-30px_rgba(217,19,58,0.35)]">
             <Aurora />
             <div aria-hidden className="noise absolute inset-0" />
             <div className="relative">

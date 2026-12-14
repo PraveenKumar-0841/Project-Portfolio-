@@ -41,7 +41,7 @@ export default function AdminPage() {
 }
 
 function Screen({ children }) {
-  return <div className="min-h-screen bg-[#F4F4F5] text-zinc-900 grid place-items-center px-4">{children}</div>
+  return <div className="min-h-screen bg-[#F1F5F9] text-zinc-900 grid place-items-center px-4">{children}</div>
 }
 
 /* ------------------------------------------------------------------ login */
@@ -134,9 +134,9 @@ function Dashboard({ token, onLogout }) {
   const section = SCHEMA[tab]
 
   return (
-    <div className="min-h-screen bg-[#F4F4F5] text-zinc-900">
+    <div className="min-h-screen bg-[#F1F5F9] text-zinc-900">
       {/* top bar */}
-      <header className="sticky top-0 z-40 bg-[#F4F4F5]/85 backdrop-blur-xl border-b border-zinc-200">
+      <header className="sticky top-0 z-40 bg-[#F1F5F9]/85 backdrop-blur-xl border-b border-zinc-200">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-3">
           <span className="font-black text-gradient">Admin</span>
           <span className="hidden sm:inline text-xs text-zinc-400">Changes go live as soon as you save</span>

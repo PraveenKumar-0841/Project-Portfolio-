@@ -23,7 +23,7 @@ function Bubble({ m, last, busy, onCopy, onRegen, copied }) {
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-red-600 via-red-600 to-zinc-600 text-white shadow-[0_8px_20px_-10px_rgba(220,38,38,0.6)] whitespace-pre-wrap break-words">{m.content}</div>
+        <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-red-600 via-red-600 to-zinc-600 text-white shadow-[0_8px_20px_-10px_rgba(217,19,58,0.6)] whitespace-pre-wrap break-words">{m.content}</div>
       </div>
     )
   }
@@ -193,7 +193,7 @@ export default function ChatWidget({ open, setOpen, profile = {} }) {
             style={{ transformOrigin: 'bottom right' }}
             role="dialog"
             aria-label="AI assistant"
-            className={`fixed z-[90] inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:max-h-[calc(100svh-48px)] flex flex-col sm:rounded-3xl overflow-hidden bg-[#F4F4F5]/95 backdrop-blur-2xl border border-zinc-200/80 shadow-[0_30px_80px_-20px_rgba(9,9,11,0.35)] transition-[width,height] duration-300 ${big ? 'sm:w-[min(760px,calc(100vw-48px))] sm:h-[calc(100svh-48px)]' : 'sm:w-[420px] sm:h-[640px]'}`}
+            className={`fixed z-[90] inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:max-h-[calc(100svh-48px)] flex flex-col sm:rounded-3xl overflow-hidden bg-[#F1F5F9]/95 backdrop-blur-2xl border border-zinc-200/80 shadow-[0_30px_80px_-20px_rgba(2,6,23,0.35)] transition-[width,height] duration-300 ${big ? 'sm:w-[min(760px,calc(100vw-48px))] sm:h-[calc(100svh-48px)]' : 'sm:w-[420px] sm:h-[640px]'}`}
           >
             <div className="relative overflow-hidden flex items-center gap-3 px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] text-white bg-gradient-to-r from-red-600 via-red-600 to-zinc-600 animate-gradient motion-reduce:animate-none" style={{ backgroundSize: '200% 200%' }}>
               <span aria-hidden="true" className="absolute inset-0 noise opacity-40 pointer-events-none" />

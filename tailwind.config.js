@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const tw = require("tailwindcss/colors");
+const crimson = { 50: "#FFF1F2", 100: "#FFE1E4", 200: "#FFC8CE", 300: "#FF9AA6", 400: "#FB6176", 500: "#F0324B", 600: "#D9133A", 700: "#B50C30", 800: "#960F2E", 900: "#7E112D", 950: "#46030F" };
 module.exports = {
     darkMode: ["class"],
     content: [
@@ -18,6 +20,8 @@ module.exports = {
     	},
     	extend: {
     		colors: {
+    			red: crimson,
+    			zinc: tw.slate,
     			border: 'hsl(var(--border))',
     			input: 'hsl(var(--input))',
     			ring: 'hsl(var(--ring))',
