@@ -21,7 +21,7 @@ You edit everything from the browser, with no code changes or redeploys.
 |---|---|
 | **Futuristic red / black / grey theme** | Light-grey base, a circuit-board hero where current pulses run along PCB traces into a neural network that fires in waves, a scroll-driven circuit rail (resistor → capacitor → AI chip → LED, with a live oscilloscope), tilt cards and count-up stats |
 | **Admin panel** (`/admin`) | Edit your profile, projects, experience, research and patents, skills, education, stats, recognitions and leadership. Changes go live as soon as you save |
-| **Image uploads** | Profile photo, project screenshots and recognition photos (certificates, events), shown in a lightbox |
+| **Image uploads** | Profile photo with a built-in editor (crop, zoom, rotate, flip, straighten, colour adjustments, preview), project screenshots and recognition photos (certificates, events), shown in a lightbox |
 | **Resume** (`/resume`) | Built from your portfolio data, edited in the browser like a document, or uploaded as a PDF |
 | **Tailor resume** (`/admin`) | Paste or upload a job description (PDF, Word, text or screenshot) and get an ATS-scored resume rewritten from your real portfolio facts, editable and downloadable as PDF or Word. Nothing is saved. Works best with a Groq key |
 | **Visitor stats** (`/admin`) | Page views, visitors, devices, referrers, most-opened projects and chatbot questions, counted by your own backend without cookies |

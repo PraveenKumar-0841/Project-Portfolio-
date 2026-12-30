@@ -146,7 +146,7 @@ The backend only accepts browser requests from the addresses listed in `CORS_ORI
 2. Log in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
    On the free plan the first request can take 30–60 seconds while Render wakes up. If you see "Cannot reach the API", wait and try again.
 3. Each tab edits one section of the site:
-   - **Profile**: name, roles, about, contact details and **profile photo**. Upload Praveen's real photo here to replace the "PK" placeholder.
+   - **Profile**: name, roles, about, contact details and **profile photo**. Upload Praveen's real photo here to replace the "PK" placeholder. You can crop, rotate and adjust it, then approve the preview and click **Save**.
    - **Projects**, **Experience**, **Research & Patents**, **Skills**, **Education**, **Stats**, **Recognitions**, **Leadership**: add, edit, reorder, duplicate or delete items, and upload screenshots and certificate photos.
    - **Resume**: use the resume built automatically from the portfolio data, edit it as a document, or upload a PDF.
    - **Tailor resume**: paste or upload a job description to get a matching resume with an ATS score. Without a `GROQ_API_KEY` or `GEMINI_API_KEY` it only reorders content instead of rewriting it. Nothing is saved, so download before leaving the tab.
