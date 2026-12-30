@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LogOut, ExternalLink, Save, Plus, Trash2, Copy, ChevronUp, ChevronDown, Loader2, Lock, Check, AlertTriangle,
-  User, FolderKanban, Briefcase, BookOpen, Wrench, GraduationCap, BarChart3, Trophy, Users, FileText, Settings,
+  User, FolderKanban, Briefcase, BookOpen, Wrench, GraduationCap, BarChart3, Trophy, Users, FileText, Settings, Wand2, LineChart,
 } from 'lucide-react'
 import { api, API_URL, fileUrl } from '@/lib/api'
 import { colorFor } from '@/lib/theme'
@@ -13,11 +13,13 @@ import {
   Label, TextField, LinesField, TagsField, BoolField, SelectField, ColorField, ImageField, ImagesField, inputCls,
 } from '@/components/admin/fields'
 import ResumeEditor from '@/components/admin/ResumeEditor'
+import TailorResume from '@/components/admin/TailorResume'
+import VisitorStats from '@/components/admin/VisitorStats'
 
 const TOKEN_KEY = 'portfolio-admin-token'
-const ICONS = { profile: User, projects: FolderKanban, experience: Briefcase, publications: BookOpen, skills: Wrench, education: GraduationCap, stats: BarChart3, achievements: Trophy, leadership: Users, resume: FileText, account: Settings }
-const TABS = [...Object.keys(SCHEMA), 'resume', 'account']
-const tabLabel = (k) => SCHEMA[k]?.label || { resume: 'Resume', account: 'Account' }[k]
+const ICONS = { profile: User, projects: FolderKanban, experience: Briefcase, publications: BookOpen, skills: Wrench, education: GraduationCap, stats: BarChart3, achievements: Trophy, leadership: Users, resume: FileText, tailor: Wand2, visitors: LineChart, account: Settings }
+const TABS = [...Object.keys(SCHEMA), 'resume', 'tailor', 'visitors', 'account']
+const tabLabel = (k) => SCHEMA[k]?.label || { resume: 'Resume', tailor: 'Tailor resume', visitors: 'Visitor stats', account: 'Account' }[k]
 
 export default function AdminPage() {
   const [token, setToken] = useState(null)
@@ -175,6 +177,8 @@ function Dashboard({ token, onLogout }) {
             <ListEditor key={tab} section={section} value={value(tab) || []} onChange={(v) => setValue(tab, v)} token={token} />
           )}
           {tab === 'resume' &&<ResumeEditor data={{ ...data, ...drafts }} token={token} notify={notify} onAuthFail={authFail} onChanged={(r) => setData((d) => ({ ...d, resume: r }))} />}
+          {tab === 'tailor' && <TailorResume data={{ ...data, ...drafts }} token={token} notify={notify} onAuthFail={authFail} />}
+          {tab === 'visitors' && <VisitorStats token={token} notify={notify} onAuthFail={authFail} />}
           {tab === 'account' && <Account token={token} notify={notify} onReset={load} onLogout={onLogout} />}
         </main>
       </div>

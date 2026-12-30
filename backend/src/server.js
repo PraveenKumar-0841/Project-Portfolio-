@@ -8,6 +8,7 @@ import { Readable } from 'node:stream'
 import rateLimit from 'express-rate-limit'
 import seed from './seed-data.js'
 import { answerChat, streamChat } from './chat.js'
+import { tailorResume } from './tailor.js'
 
 try { process.loadEnvFile?.() } catch { /* no .env file: fine on Render */ }
 
@@ -33,6 +34,13 @@ const Content = mongoose.model(
   'Content',
   new mongoose.Schema({ _id: String, value: mongoose.Schema.Types.Mixed }, { timestamps: true, minimize: false }),
 )
+// Analytics: one small document per day with counters (not one row per visit),
+// plus the last 300 chatbot questions. Keeps storage tiny on the free MongoDB tier.
+const Stat = mongoose.model('Stat', new mongoose.Schema({ _id: String, views: Number, visitors: Number, paths: mongoose.Schema.Types.Mixed, projects: mongoose.Schema.Types.Mixed, refs: mongoose.Schema.Types.Mixed, devices: mongoose.Schema.Types.Mixed, chats: Number }, { minimize: false }))
+const ChatLog = mongoose.model('ChatLog', new mongoose.Schema({ q: String, at: { type: Date, default: Date.now } }))
+const day = (d = new Date()) => d.toISOString().slice(0, 10)
+const statKey = (s) => String(s || '').slice(0, 80).replace(/[.$]/g, '_') || 'unknown'
+
 let bucket
 
 async function connect() {
@@ -266,6 +274,118 @@ const chatLimit = rateLimit({
   message: { error: 'You are sending messages quickly. Please wait a few seconds.' },
 })
 
+// ------------------------------------------------------------ resume tailoring
+// Admin only. Job descriptions, extracted text and tailored resumes are kept in
+// memory for the length of the request and never written to the database.
+const jdUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } })
+const tailorLimit = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false })
+
+async function textFromFile(file) {
+  const name = (file.originalname || '').toLowerCase()
+  const type = file.mimetype || ''
+  if (type === 'application/pdf' || name.endsWith('.pdf')) {
+    const { getDocumentProxy, extractText } = await import('unpdf')
+    const pdf = await getDocumentProxy(new Uint8Array(file.buffer))
+    const { text } = await extractText(pdf, { mergePages: true })
+    return Array.isArray(text) ? text.join('\n') : String(text || '')
+  }
+  if (name.endsWith('.docx') || type.includes('officedocument.wordprocessingml')) {
+    const mammoth = (await import('mammoth')).default
+    const { value } = await mammoth.extractRawText({ buffer: file.buffer })
+    return value
+  }
+  if (name.endsWith('.doc') || type === 'application/msword') {
+    const e = new Error('Old .doc files are not supported. Save it as .docx or PDF in Word, or paste the text.'); e.status = 400; throw e
+  }
+  if (/^text\//.test(type) || /\.(txt|md|rtf|html?)$/.test(name)) {
+    return file.buffer.toString('utf8').replace(/<[^>]+>/g, ' ').replace(/\{\\[^}]*\}|\\[a-z]+\d* ?/gi, ' ')
+  }
+  const e = new Error('Unsupported file. Use PDF, Word (.docx), text, or an image.'); e.status = 400; throw e
+}
+
+app.post('/api/tailor/extract', auth, tailorLimit, jdUpload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file' })
+    const text = (await textFromFile(req.file)).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+    req.file.buffer = null
+    res.set('Cache-Control', 'no-store')
+    res.json({ text, scanned: !text })
+  } catch (e) { next(e) }
+})
+
+app.post('/api/tailor', auth, tailorLimit, async (req, res, next) => {
+  try {
+    const jd = String(req.body?.jd || '').trim()
+    if (jd.length < 80) return res.status(400).json({ error: 'The job description is too short. Paste the full posting.' })
+    const result = await tailorResume(await getAll(), jd)
+    res.set('Cache-Control', 'no-store')
+    res.json(result)
+  } catch (e) { next(e) }
+})
+
+// ------------------------------------------------------------ analytics
+const trackLimit = rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false })
+app.post('/api/track', trackLimit, express.text({ type: '*/*', limit: '2kb' }), async (req, res) => {
+  res.status(204).end() // reply first; counting never slows the visitor
+  try {
+    const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}
+    if (/bot|crawl|spider|slurp|preview|headless/i.test(req.get('user-agent') || '')) return
+    const inc = {}
+    if (b.type === 'view') {
+      inc.views = 1
+      if (b.new) inc.visitors = 1
+      inc[`paths.${statKey(b.path)}`] = 1
+      let ref = 'direct'
+      try { if (b.ref) ref = new URL(b.ref).hostname.replace(/^www\./, '') } catch {}
+      if (b.new) inc[`refs.${statKey(ref)}`] = 1
+      if (b.new) inc[`devices.${/mobile/i.test(req.get('user-agent') || '') ? 'mobile' : 'desktop'}`] = 1
+    } else if (b.type === 'project' && b.slug) {
+      inc[`projects.${statKey(b.slug)}`] = 1
+    } else return
+    await Stat.updateOne({ _id: day() }, { $inc: inc }, { upsert: true })
+  } catch { /* ignore malformed beacons */ }
+})
+
+app.get('/api/stats', auth, async (req, res, next) => {
+  try {
+    const days = Math.min(365, Math.max(7, Number(req.query.days) || 30))
+    const since = day(new Date(Date.now() - (days - 1) * 864e5))
+    const [rows, chats] = await Promise.all([
+      Stat.find({ _id: { $gte: since } }).lean(),
+      ChatLog.find({}).sort({ at: -1 }).limit(100).lean(),
+    ])
+    const series = []
+    const sum = (field) => {
+      const out = {}
+      for (const r of rows) for (const [k, v] of Object.entries(r[field] || {})) out[k] = (out[k] || 0) + v
+      return Object.entries(out).sort((a, b) => b[1] - a[1]).slice(0, 12)
+    }
+    for (let i = days - 1; i >= 0; i--) {
+      const k = day(new Date(Date.now() - i * 864e5))
+      const r = rows.find((x) => x._id === k) || {}
+      series.push({ day: k, views: r.views || 0, visitors: r.visitors || 0, chats: r.chats || 0, opens: Object.values(r.projects || {}).reduce((a, b) => a + b, 0) })
+    }
+    res.set('Cache-Control', 'no-store')
+    res.json({
+      days, series,
+      totals: series.reduce((a, d) => ({ views: a.views + d.views, visitors: a.visitors + d.visitors, chats: a.chats + d.chats, opens: a.opens + d.opens }), { views: 0, visitors: 0, chats: 0, opens: 0 }),
+      pages: sum('paths'), projects: sum('projects'), refs: sum('refs'), devices: sum('devices'),
+      questions: chats.map((c) => ({ q: c.q, at: c.at })),
+    })
+  } catch (e) { next(e) }
+})
+
+async function logQuestion(q) {
+  try {
+    await Promise.all([ChatLog.create({ q: String(q).slice(0, 300) }), Stat.updateOne({ _id: day() }, { $inc: { chats: 1 } }, { upsert: true })])
+    const extra = await ChatLog.countDocuments()
+    if (extra > 300) {
+      const old = await ChatLog.find({}, '_id').sort({ at: 1 }).limit(extra - 300).lean()
+      await ChatLog.deleteMany({ _id: { $in: old.map((o) => o._id) } })
+    }
+  } catch { /* stats are best-effort */ }
+}
+
 app.post('/api/chat', chatLimit, async (req, res, next) => {
   try {
     const messages = Array.isArray(req.body?.messages) ? req.body.messages : []
@@ -274,6 +394,7 @@ app.post('/api/chat', chatLimit, async (req, res, next) => {
       .slice(-16)
       .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }))
     if (!clean.length || clean.at(-1).role !== 'user') return res.status(400).json({ error: 'Send a question' })
+    logQuestion(clean.at(-1).content)
     const data = await getAll()
 
     if (!req.body?.stream) return res.json(await answerChat(clean, data))

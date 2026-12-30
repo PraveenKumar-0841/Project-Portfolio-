@@ -2,6 +2,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { SITE_URL, SERVER_API_URL, getPortfolio } from '@/lib/site'
 import Analytics from '@/components/site/Analytics'
+import Tracker from '@/components/site/Tracker'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(data)).replace(/</g, '\\u003c') }} />
         {children}
         <Analytics />
+        <Tracker />
       </body>
     </html>
   )

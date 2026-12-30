@@ -6,6 +6,7 @@ import { Github, ExternalLink, FileText, X, ChevronLeft, ChevronRight, ArrowUpRi
 import { TiltCard, SectionHeading, Reveal, EASE } from './effects'
 import { colorFor, alpha, iconFor } from '@/lib/theme'
 import { fileUrl } from '@/lib/api'
+import { track } from '@/lib/track'
 
 const INITIAL = 6
 
@@ -220,6 +221,12 @@ function ProjectModal({ p, onClose }) {
   const images = (p.images || []).filter(Boolean)
   const [idx, setIdx] = useState(0)
   const Icon = iconFor(p)
+
+  // Count the open for the admin's visitor stats.
+  useEffect(() => {
+    const slug = String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    if (slug) track({ type: 'project', slug })
+  }, [p.name])
 
   useEffect(() => {
     const onKey = (e) => {

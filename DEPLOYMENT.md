@@ -25,7 +25,7 @@ Set them up in this order: **database, then backend, then website, then connect 
 | 5 | `CORS_ORIGINS` | Your Vercel site address | Render | **Yes** |
 | 6 | `NEXT_PUBLIC_API_URL` | Your Render backend address | Vercel | **Yes** |
 | 7 | `NEXT_PUBLIC_SITE_URL` | Your Vercel site address | Vercel | **Yes** |
-| 8 | `GROQ_API_KEY` | <https://console.groq.com> (free) | Render | Optional: better chatbot answers |
+| 8 | `GROQ_API_KEY` | <https://console.groq.com> (free) | Render | Optional: better chatbot answers and full resume tailoring |
 | 9 | `GEMINI_API_KEY` | <https://aistudio.google.com> (free) | Render | Optional: backup chatbot model |
 | 10 | `NEXT_PUBLIC_GA_ID` | Google Analytics 4 | Vercel | Optional: visitor stats |
 | 11 | `CHAT_RATE_PER_MIN` | Default `20` | Render | Optional: chat messages allowed per visitor per minute |
@@ -149,6 +149,8 @@ The backend only accepts browser requests from the addresses listed in `CORS_ORI
    - **Profile**: name, roles, about, contact details and **profile photo**. Upload Praveen's real photo here to replace the "PK" placeholder.
    - **Projects**, **Experience**, **Research & Patents**, **Skills**, **Education**, **Stats**, **Recognitions**, **Leadership**: add, edit, reorder, duplicate or delete items, and upload screenshots and certificate photos.
    - **Resume**: use the resume built automatically from the portfolio data, edit it as a document, or upload a PDF.
+   - **Tailor resume**: paste or upload a job description to get a matching resume with an ATS score. Without a `GROQ_API_KEY` or `GEMINI_API_KEY` it only reorders content instead of rewriting it. Nothing is saved, so download before leaving the tab.
+   - **Visitor stats**: page views, visitors, devices, referrers, project opens and the latest chatbot questions (the last 300 are stored).
    - **Account**: log out, or **Reset all content** back to the starter data.
 4. Click **Save** in the bottom bar. Changes are live on the site straight away.
 

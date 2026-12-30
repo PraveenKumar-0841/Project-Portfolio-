@@ -23,6 +23,8 @@ You edit everything from the browser, with no code changes or redeploys.
 | **Admin panel** (`/admin`) | Edit your profile, projects, experience, research and patents, skills, education, stats, recognitions and leadership. Changes go live as soon as you save |
 | **Image uploads** | Profile photo, project screenshots and recognition photos (certificates, events), shown in a lightbox |
 | **Resume** (`/resume`) | Built from your portfolio data, edited in the browser like a document, or uploaded as a PDF |
+| **Tailor resume** (`/admin`) | Paste or upload a job description (PDF, Word, text or screenshot) and get an ATS-scored resume rewritten from your real portfolio facts, editable and downloadable as PDF or Word. Nothing is saved. Works best with a Groq key |
+| **Visitor stats** (`/admin`) | Page views, visitors, devices, referrers, most-opened projects and chatbot questions, counted by your own backend without cookies |
 | **AI chatbot** | Answers questions about you from your own portfolio data. It works with no API keys; add a free Groq key for fuller answers |
 | **Responsive** | Mobile menu, bottom-sheet popups and a touch-friendly admin panel |
 
@@ -41,10 +43,10 @@ The site renders straight away from the built-in content in `backend/src/seed-da
 ```
 app/                 page.js (home), admin/, resume/, globals.css, sitemap, robots
 components/site/     Hero, Navbar, Projects, Sections, ChatWidget, effects, circuit (side rail)
-components/admin/    schema.js (editable fields), fields.jsx, ResumeEditor.jsx
+components/admin/    schema.js (editable fields), fields.jsx, ResumeEditor, TailorResume, VisitorStats
 components/resume/   Resume document and page
 lib/                 api.js, site.js, theme.js
-backend/src/         server.js (API), chat.js (chatbot), seed-data.js (starter content)
+backend/src/         server.js (API), chat.js (chatbot), tailor.js + ats.js (resume tailoring), seed-data.js (starter content)
 ```
 
 ## Run locally
